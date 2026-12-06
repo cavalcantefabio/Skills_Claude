@@ -12,7 +12,8 @@ var APP = { titulo: 'Gestão Habitar - Habitar Consultoria & Financiamento Imobi
 
 var ABA = {
   CLIENTES: 'CLIENTES', TAREFAS: 'TAREFAS', HISTORICO: 'HISTÓRICO', ETAPAS: 'ETAPAS',
-  EQUIPE: 'EQUIPE', LISTAS: 'LISTAS', CONFIG: 'CONFIG', LANCAMENTOS: 'LANÇAMENTOS'
+  EQUIPE: 'EQUIPE', LISTAS: 'LISTAS', CONFIG: 'CONFIG', LANCAMENTOS: 'LANÇAMENTOS',
+  AGENDA: 'AGENDA CONFIRMAÇÕES'
 };
 
 var COLUNAS = {
@@ -26,6 +27,7 @@ var COLUNAS = {
   ETAPAS: ['Ordem', 'Etapa', 'Prazo (dias)', 'Tarefa ao entrar', 'Responsável', 'Ativa'],
   EQUIPE: ['Nome', 'E-mail', 'Papel', 'Ativo'],
   CONFIG: ['Chave', 'Valor', 'Descrição'],
+  AGENDA: ['Evento', 'Data', 'Horário', 'Título', 'Status', 'Registrado em', 'Por'],
   LANCAMENTOS: ['ID', 'Data', 'Tipo', 'Categoria', 'Descrição', 'Cliente ID', 'Cliente', 'Valor', 'Situação',
     'Vencimento', 'Registrado por']
 };
@@ -89,6 +91,7 @@ function instalar() {
   aba_(ss, ABA.CLIENTES, COLUNAS.CLIENTES);
   aba_(ss, ABA.TAREFAS, COLUNAS.TAREFAS);
   aba_(ss, ABA.HISTORICO, COLUNAS.HISTORICO);
+  aba_(ss, ABA.AGENDA, COLUNAS.AGENDA);
   var etapas = aba_(ss, ABA.ETAPAS, COLUNAS.ETAPAS);
   if (etapas.getLastRow() < 2) etapas.getRange(2, 1, ETAPAS_PADRAO.length, 6).setValues(ETAPAS_PADRAO);
   var equipe = aba_(ss, ABA.EQUIPE, COLUNAS.EQUIPE);
@@ -431,19 +434,80 @@ function rotinaDiaria() {
 
 /* ───────────── Agenda ───────────── */
 
-function listarAgenda(dias) {
+// Eventos da agenda entre inicio (yyyy-MM-dd; vazio = hoje) e inicio + dias, com a confirmação registrada.
+function listarAgenda(dias, inicioISO) {
   var agenda = agenda_();
-  var inicio = hojeData_();
+  var inicio = inicioISO ? paraData_(inicioISO) : hojeData_();
   var fim = new Date(inicio.getTime() + (dias || 14) * 86400000);
+  var corAgenda = agenda.getColor();
+  var conf = confirmacoes_();
   return agenda.getEvents(inicio, fim).map(function (ev) {
     var desc = ev.getDescription() || '';
     var m = desc.match(/\[HAB-(C\d+)\]/);
+    var chave = chaveEvento_(ev);
     return {
-      id: ev.getId(), titulo: ev.getTitle(), inicio: dataHora_(ev.getStartTime()), fim: dataHora_(ev.getEndTime()),
+      id: ev.getId(), chave: chave, titulo: ev.getTitle(), inicio: dataHora_(ev.getStartTime()), fim: dataHora_(ev.getEndTime()),
       diaInteiro: ev.isAllDayEvent(), local: ev.getLocation(), clienteId: m ? m[1] : '',
-      descricao: desc.replace(/\[HAB-C\d+\]/, '').trim()
+      descricao: desc.replace(/\[HAB-C\d+\]/, '').trim(), cor: String(ev.getColor() || ''), corAgenda: corAgenda,
+      recorrente: ev.isRecurringEvent(), confirmacao: conf[chave] || ''
     };
   });
+}
+
+// Um evento recorrente tem o mesmo ID em todas as datas; a chave inclui o início para separar cada ocorrência.
+function chaveEvento_(ev) { return ev.getId() + '|' + dataHora_(ev.getStartTime()); }
+
+function confirmacoes_() {
+  var mapa = {};
+  lerObjetos_(ABA.AGENDA).forEach(function (r) { if (r['Evento']) mapa[r['Evento']] = r['Status']; });
+  return mapa;
+}
+
+// Confirmado / Aguardando Confirmação: a última linha de cada evento na aba AGENDA CONFIRMAÇÕES vale.
+function confirmarAtendimento(chave, status, quem) {
+  return comTrava_(function () {
+    if (['Confirmado', 'Aguardando Confirmação'].indexOf(status) < 0) throw new Error('Situação inválida.');
+    var ev = eventoPorChave_(chave);
+    registrarConfirmacao_(ev, chave, status, nomeAtual_(quem));
+    return status;
+  });
+}
+
+// Apaga o compromisso do Google Agenda e registra no histórico do cliente.
+function desmarcarAtendimento(chave, motivo, quem) {
+  return comTrava_(function () {
+    var por = nomeAtual_(quem);
+    var ev = eventoPorChave_(chave);
+    if (ev.isRecurringEvent()) throw new Error('É um compromisso que se repete. Desmarque essa data direto no Google Agenda.');
+    var m = (ev.getDescription() || '').match(/\[HAB-(C\d+)\]/);
+    var quando = Utilities.formatDate(ev.getStartTime(), APP.fuso, "dd/MM/yyyy 'às' HH:mm");
+    registrarConfirmacao_(ev, chave, 'Desmarcado', por);
+    var cliente = m ? buscarCliente_(m[1]) : null;
+    if (cliente) registrar_(cliente['ID'], 'Atendimento', '', '', 'Desmarcado: ' + ev.getTitle() + ' de ' + quando + (motivo ? ' · ' + motivo : ''), por);
+    ev.deleteEvent();
+    return true;
+  });
+}
+
+function eventoPorChave_(chave) {
+  var partes = String(chave).split('|');
+  var inicio = partes[1] ? new Date(partes[1].replace(/-/g, '/').replace('T', ' ')) : null;
+  var ev = null;
+  if (inicio) {
+    var achados = agenda_().getEvents(new Date(inicio.getTime() - 60000), new Date(inicio.getTime() + 60000));
+    ev = achados.filter(function (e) { return e.getId() === partes[0]; })[0] || null;
+  }
+  if (!ev) ev = agenda_().getEventById(partes[0]);
+  if (!ev) throw new Error('Não encontrei esse compromisso na agenda. Clique em Atualizar.');
+  return ev;
+}
+
+function registrarConfirmacao_(ev, chave, status, por) {
+  var ss = SpreadsheetApp.getActive();
+  var sh = ss.getSheetByName(ABA.AGENDA) || aba_(ss, ABA.AGENDA, COLUNAS.AGENDA);
+  sh.appendRow([chave, Utilities.formatDate(ev.getStartTime(), APP.fuso, 'dd/MM/yyyy'),
+    Utilities.formatDate(ev.getStartTime(), APP.fuso, 'HH:mm') + '–' + Utilities.formatDate(ev.getEndTime(), APP.fuso, 'HH:mm'),
+    ev.getTitle(), status, new Date(), por]);
 }
 
 function criarAtendimento(dados, quem) {
@@ -460,7 +524,7 @@ function criarAtendimento(dados, quem) {
     registrar_(cliente['ID'], 'Atendimento', '', '', (dados.tipo || 'Atendimento') + ' em ' +
       Utilities.formatDate(inicio, APP.fuso, "dd/MM/yyyy 'às' HH:mm") + (dados.local ? ' · ' + dados.local : ''), por);
   }
-  return { id: ev.getId() };
+  return { id: ev.getId(), chave: chaveEvento_(ev) };
 }
 
 function agenda_() {

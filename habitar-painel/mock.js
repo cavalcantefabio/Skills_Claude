@@ -69,17 +69,27 @@
   novaTarefa(null, 'Postar conteúdo sobre FGTS no Instagram', 'Assistente', iso(2), 'Manual');
   historico.push({ data: iso(-1) + 'T11:20', clienteId: 'C0008', tipo: 'Comentário', de: '', para: '', texto: 'Vendedor ficou de mandar a certidão até sexta.', por: 'Rosane' });
 
+  // [dias a partir de hoje, hora, minutos, título, cliente, local, cor do Google, confirmação]
   var agenda = [
-    [0, '14:00', 60, 'Primeira conversa', 'C0001', 'Escritório · Av. Affonso Pena, 167'],
-    [1, '10:00', 60, 'Simulação', 'C0003', 'Escritório · Av. Affonso Pena, 167'],
-    [2, '16:00', 45, 'Entrega de documentos', 'C0007', 'Escritório · Av. Affonso Pena, 167'],
-    [5, '11:00', 90, 'Assinatura do contrato', 'C0011', 'Agência bancária'],
-    [8, '09:30', 30, 'Retorno', 'C0005', 'On-line']
+    [-2, '10:00', 60, 'Simulação · Exemplo · Carla e Diego', 'C0003', 'Escritório · Av. Affonso Pena, 167', '', 'Confirmado'],
+    [-1, '09:00', 60, 'Reunião com gerente do Banco A', '', 'Agência bancária', '8', ''],
+    [-1, '15:00', 45, 'Entrega de documentos · Exemplo · Helena Costa', 'C0007', 'Escritório · Av. Affonso Pena, 167', '', 'Confirmado'],
+    [0, '09:30', 30, 'Retorno · Exemplo · Fernanda Alves', 'C0005', 'On-line', '7', 'Confirmado'],
+    [0, '14:00', 60, 'Primeira conversa · Exemplo · Ana Souza', 'C0001', 'Escritório · Av. Affonso Pena, 167', '', 'Aguardando Confirmação'],
+    [0, '14:30', 60, 'Gustavo Prado - documentos', '', 'Escritório · Av. Affonso Pena, 167', '6', ''],
+    [1, '10:00', 60, 'Simulação · Exemplo · Eduardo Reis', 'C0004', 'Escritório · Av. Affonso Pena, 167', '', 'Aguardando Confirmação'],
+    [1, '16:00', 60, 'Vistoria do imóvel · Karina Melo', '', 'São Vicente', '5', ''],
+    [2, '11:00', 90, 'Assinatura do contrato · Exemplo · Marina Dias', 'C0011', 'Agência bancária', '10', 'Confirmado'],
+    [3, '08:30', 60, 'Cartório · registro Nelson Ferraz', '', 'Cartório', '3', ''],
+    [3, '13:00', 60, 'Almoço', '', '', '8', ''],
+    [8, '10:00', 60, 'Primeira conversa · Exemplo · Bruno Lima', 'C0002', 'Escritório · Av. Affonso Pena, 167', '', ''],
+    [9, '15:00', 60, 'Retorno · Exemplo · Igor e Júlia', 'C0008', 'On-line', '7', '']
   ].map(function (a, i) {
-    var c = clientes.filter(function (x) { return x.id === a[4]; })[0];
     var h = a[1].split(':'), fim = new Date(2000, 0, 1, +h[0], +h[1] + a[2]);
-    return { id: 'E' + i, titulo: a[3] + ' · ' + c.nome, inicio: iso(a[0]) + 'T' + a[1], fim: iso(a[0]) + 'T' + String(fim.getHours()).padStart(2, '0') + ':' + String(fim.getMinutes()).padStart(2, '0'),
-      diaInteiro: false, local: a[5], clienteId: c.id, descricao: '' };
+    var inicio = iso(a[0]) + 'T' + a[1];
+    return { id: 'E' + i + '@google.com', chave: 'E' + i + '@google.com|' + inicio, titulo: a[3], inicio: inicio,
+      fim: iso(a[0]) + 'T' + String(fim.getHours()).padStart(2, '0') + ':' + String(fim.getMinutes()).padStart(2, '0'),
+      diaInteiro: false, local: a[5], clienteId: a[4], descricao: '', cor: a[6], corAgenda: '#039be5', recorrente: false, confirmacao: a[7] };
   });
 
   var lanc = [], seqL = 0;
@@ -146,12 +156,24 @@
     concluirTarefa: function (id, quem) { var t = tarefas.filter(function (x) { return x.id === id; })[0]; t.status = 'Concluída'; t.concluidaEm = agoraISO(); t.concluidaPor = quem || 'Rosane'; return t; },
     reabrirTarefa: function (id) { var t = tarefas.filter(function (x) { return x.id === id; })[0]; t.status = 'Pendente'; t.concluidaEm = ''; t.concluidaPor = ''; return t; },
     excluirTarefa: function (id) { var t = tarefas.filter(function (x) { return x.id === id; })[0]; t.status = 'Excluída'; return t; },
-    listarAgenda: function () { return agenda.slice().sort(function (a, b) { return a.inicio.localeCompare(b.inicio); }); },
+    listarAgenda: function (dias, inicio) {
+      var ini = inicio || iso(0), fim = new Date(ini + 'T00:00'); fim.setDate(fim.getDate() + (dias || 14));
+      var fimIso = fim.getFullYear() + '-' + String(fim.getMonth() + 1).padStart(2, '0') + '-' + String(fim.getDate()).padStart(2, '0');
+      return agenda.filter(function (e) { return e.inicio.slice(0, 10) >= ini && e.inicio.slice(0, 10) < fimIso; })
+        .sort(function (a, b) { return a.inicio.localeCompare(b.inicio); });
+    },
     criarAtendimento: function (d, quem) {
       var c = d.clienteId ? cli(d.clienteId) : null, h = d.hora.split(':'), fim = new Date(2000, 0, 1, +h[0], +h[1] + (+d.duracao || 60));
-      agenda.push({ id: 'E' + agenda.length, titulo: d.tipo + ' · ' + (c ? c.nome : 'Atendimento'), inicio: d.data + 'T' + d.hora, fim: d.data + 'T' + String(fim.getHours()).padStart(2, '0') + ':' + String(fim.getMinutes()).padStart(2, '0'), diaInteiro: false, local: d.local, clienteId: c ? c.id : '', descricao: d.obs });
+      var id = 'N' + agenda.length + '@google.com', inicio = d.data + 'T' + d.hora;
+      agenda.push({ id: id, chave: id + '|' + inicio, titulo: d.tipo + ' · ' + (c ? c.nome : 'Atendimento'), inicio: inicio, fim: d.data + 'T' + String(fim.getHours()).padStart(2, '0') + ':' + String(fim.getMinutes()).padStart(2, '0'), diaInteiro: false, local: d.local, clienteId: c ? c.id : '', descricao: d.obs, cor: '', corAgenda: '#039be5', recorrente: false, confirmacao: '' });
       if (c) reg(c.id, 'Atendimento', '', '', d.tipo + ' em ' + d.data.split('-').reverse().join('/') + ' às ' + d.hora + ' · ' + d.local, quem);
-      return { id: 'novo' };
+      return { id: id };
+    },
+    confirmarAtendimento: function (chave, status) { var e = agenda.filter(function (x) { return x.chave === chave; })[0]; if (!e) throw new Error('Não encontrei esse compromisso.'); e.confirmacao = status; return status; },
+    desmarcarAtendimento: function (chave, motivo, quem) {
+      var e = agenda.filter(function (x) { return x.chave === chave; })[0]; if (!e) throw new Error('Não encontrei esse compromisso.');
+      if (e.clienteId) reg(e.clienteId, 'Atendimento', '', '', 'Desmarcado: ' + e.titulo + ' de ' + e.inicio.slice(0, 10).split('-').reverse().join('/') + ' às ' + e.inicio.slice(11), quem);
+      agenda = agenda.filter(function (x) { return x !== e; }); return true;
     },
     getFinanceiro: function () { return { lancamentos: lanc, categorias: ['Honorários', 'Comissão de banco', 'Comissão de parceiro', 'Aluguel', 'Marketing', 'Impostos', 'Sistemas e telefone', 'Deslocamento', 'Outras receitas', 'Outras despesas'] }; },
     lancar: function (d, quem) {

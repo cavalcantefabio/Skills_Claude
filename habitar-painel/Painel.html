@@ -168,13 +168,64 @@ tbody tr:hover{background:var(--surface-2)}
 .task.done .txt{text-decoration:line-through;color:var(--muted)}
 .task .acts{display:flex;gap:4px}
 
-/* Agenda */
+/* Agenda: lista por dia */
 .day{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
 .day:first-child{border-top:0}
 .day__date b{display:block;font:600 1.4rem/1.1 var(--display)}
 .day__date span{color:var(--muted);font-size:.85rem}
 .day.today .day__date b{color:var(--gold-ink)}
 @media (max-width:560px){.day{grid-template-columns:1fr;gap:6px}}
+.gc-src{color:var(--gold-ink);font-weight:700}
+.seg button[data-agw]{min-width:36px}
+/* Agenda: grade semanal no estilo do Google Agenda (cores do Google nos eventos) */
+.gg-sc{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.gg{min-width:760px}
+.gg-h,.gg-b{display:grid;grid-template-columns:58px repeat(7,minmax(0,1fr))}
+.gg-h{border-bottom:1px solid var(--line);background:var(--surface)}
+.gg-h--dt{align-items:start}
+.gg-dt{display:flex;flex-direction:column;gap:2px;padding:3px 2px;min-width:0;border-left:1px solid var(--line)}
+.gg-c{text-align:center;padding:8px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.gg-c span{font-size:11px;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.gg-c b{font:400 24px/1 var(--body);width:42px;height:42px;display:grid;place-items:center;border-radius:50%}
+.gg-c.hoje span{color:#1a73e8}.gg-c.hoje b{background:#1a73e8;color:#fff}
+.gg-tz{justify-content:flex-end;font-size:10px;color:var(--muted)}
+.gg-hr{position:relative}.gg-hr span{position:absolute;right:8px;transform:translateY(-50%);font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.gg-hr span:first-child{transform:none}
+.gg-d{position:relative;border-left:1px solid var(--line);min-width:0}
+.gg-ev{position:absolute;border:0;border-radius:6px;background:var(--evc);color:#fff;text-align:left;padding:3px 6px;overflow:hidden;font:inherit;font-size:11.5px;line-height:1.25;cursor:pointer;display:flex;flex-direction:column;gap:1px;box-shadow:0 0 0 1px var(--surface)}
+.gg-ev:hover{filter:brightness(1.08)}.gg-ev:focus-visible{outline:2px solid var(--ink);outline-offset:1px;z-index:3}
+.gg-ev b{font-weight:600;overflow-wrap:anywhere}.gg-ev span{opacity:.92}
+.gg-ev.esc{color:#3c2f00}.gg-ev.ou{opacity:.8}
+.gg-ev.cur{flex-direction:row;gap:5px;white-space:nowrap}.gg-ev.cur b{overflow:hidden;text-overflow:ellipsis}
+.gg-ev.cf{box-shadow:0 0 0 1px var(--surface),inset 3px 0 0 #fff}
+.gg-ev--dt{position:static;width:100%;white-space:nowrap;text-overflow:ellipsis}
+.gg-m{font-style:normal;margin-right:3px}
+.gg-now{position:absolute;left:-1px;right:0;height:2px;background:#ea4335;z-index:2}
+.gg-now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ea4335}
+/* Ações do atendimento (caixa do mouse e gaveta) */
+#gh{position:fixed;z-index:50;width:280px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:14px}
+.gh-q{margin:0;font-size:12px;color:var(--muted)}
+.gh-n{margin:3px 0 8px;font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.gh-st{font-size:.85rem;color:var(--muted);margin-bottom:8px}.gh-st b{color:var(--ink)}
+.gh-bt{display:grid;gap:6px}
+.gh-bt button{font-weight:700;font-size:.85rem;padding:8px 10px;border-radius:8px;text-align:center;cursor:pointer;border:1px solid var(--line);background:var(--surface)}
+.gh-ok{background:var(--ok-soft)!important;color:var(--ok);border-color:transparent!important}
+.gh-ok[aria-pressed="true"]{background:var(--ok)!important;color:#fff}
+.gh-esp{background:var(--warn-soft)!important;color:var(--warn);border-color:transparent!important}
+.gh-esp[aria-pressed="true"]{background:var(--warn)!important;color:#fff}
+.gh-del{background:var(--bad-soft)!important;color:var(--bad);border-color:transparent!important}
+.gh-del:hover{background:var(--bad)!important;color:#fff}
+.gh-mais{margin-top:8px;border:0;background:none;padding:4px 0;color:var(--gold-ink);font-weight:700;cursor:pointer}
+.gp-ac{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.gp-ac .gh-bt{grid-template-columns:1fr 1fr 1fr}
+@media (max-width:480px){.gp-ac .gh-bt{grid-template-columns:1fr}}
+.gp-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gp-al{display:grid;gap:6px}
+.gp-a{display:flex;flex-direction:column;gap:1px;padding:9px 12px;border-radius:8px;border-left:4px solid var(--muted);background:var(--surface-2);font-size:.88rem}
+.gp-a b{font-weight:700}.gp-a span{color:var(--muted)}
+.gp-a.forte{border-left-color:var(--bad);background:var(--bad-soft)}.gp-a.forte b{color:var(--bad)}
+.gp-a.medio{border-left-color:var(--warn);background:var(--warn-soft)}
+.gp-a.info,.gp-a.ok{border-left-color:var(--ok)}
 
 /* Gráfico */
 .chart{width:100%;height:auto}
@@ -695,28 +746,227 @@ function opcoesClientes(sel) {
 }
 
 /* ───────── Agenda ───────── */
-function renderAgenda() {
-  var v = $('#v-agenda');
-  var porDia = {};
-  (AG || []).forEach(function (e) { var k = e.inicio.slice(0, 10); (porDia[k] = porDia[k] || []).push(e); });
-  var diasLista = Object.keys(porDia).sort();
-  v.innerHTML = '<div class="head"><div><h2>Agenda</h2><p>Próximas 3 semanas, direto da Agenda Google</p></div><div class="tools">' +
-    '<button class="btn btn--ghost" id="ag-recarregar">Atualizar</button><button class="btn btn--gold" id="novo-atend">Novo atendimento</button></div></div>' +
-    (S.agErro ? '<p class="notice">' + esc(S.agErro) + '</p>' : '') +
-    '<div class="card">' + (!AG ? '<p class="empty">Carregando…</p>' : diasLista.length ? diasLista.map(function (k) {
-      var x = d(k);
-      return '<div class="day' + (k === D.hoje ? ' today' : '') + '"><div class="day__date"><b>' + x.getDate() + ' ' + MESES[x.getMonth()] + '</b><span>' + (k === D.hoje ? 'hoje' : DIAS[x.getDay()]) + '</span></div>' +
-        '<ul class="rows">' + porDia[k].map(function (e) {
-          var c = e.clienteId ? cliente(e.clienteId) : null;
-          return '<li><span class="when">' + (e.diaInteiro ? 'dia todo' : hora(e.inicio) + '–' + hora(e.fim)) + '</span><div class="grow">' +
-            (c ? '<button class="link" data-cliente="' + c.id + '">' + esc(e.titulo) + '</button>' : '<b>' + esc(e.titulo) + '</b>') +
-            '<div class="sub">' + [e.local, c ? c.etapa : ''].filter(Boolean).map(esc).join(' · ') + '</div></div></li>';
-        }).join('') + '</ul></div>';
-    }).join('') : '<p class="empty">Nenhum compromisso nas próximas 3 semanas.</p>') + '</div>';
-  ligarComuns(v);
-  $('#ag-recarregar').onclick = function () { AG = null; renderAgenda(); carregarAgenda(); };
-  $('#novo-atend').onclick = function () { formAtendimento(''); };
+/* Formato do Gestão IK: semana de domingo a sábado em grade (como o Google Agenda) ou lista,
+   resumo do cliente ao clicar e botões Confirmado / Aguardando confirmação / Desmarcar. */
+var AGW = {}, AGW_ERRO = {};
+S.agSemana = 0;
+S.agVista = (function () { try { return localStorage.getItem('hab-agv') || 'grade'; } catch (e) { return 'grade'; } })();
+var EV = {};
+var COR_GOOGLE = { '1': '#7986cb', '2': '#33b679', '3': '#8e24aa', '4': '#e67c73', '5': '#f6bf26', '6': '#f4511e', '7': '#039be5', '8': '#616161', '9': '#3f51b5', '10': '#0b8043', '11': '#d50000' };
+var SEM_CURTA = ['DOM.', 'SEG.', 'TER.', 'QUA.', 'QUI.', 'SEX.', 'SÁB.'];
+var PALAVRAS_EVENTO = ['primeira', 'conversa', 'simulacao', 'entrega', 'documentos', 'documento', 'assinatura', 'contrato', 'retorno', 'atendimento', 'reuniao', 'visita', 'com', 'de', 'da', 'do', 'das', 'dos', 'e', 'online', 'on', 'line', 'outro', 'cliente'];
+
+function inicioSemana(off) { var x = d(D.hoje); x.setDate(x.getDate() - x.getDay() + 7 * off); return iso8601(x); }
+function carregarSemana(off, forcar) {
+  if (!forcar && (AGW[off] || AGW[off] === 0)) return;
+  AGW[off] = 0; delete AGW_ERRO[off];
+  api('listarAgenda', 7, inicioSemana(off)).then(function (r) { AGW[off] = r; if (S.tab === 'agenda') render(); })
+    .catch(function (e) { delete AGW[off]; AGW_ERRO[off] = e.message || String(e); if (S.tab === 'agenda') render(); });
 }
+function recarregarAgendas() { AGW = {}; AG = null; carregarAgenda(); if (S.tab === 'agenda') carregarSemana(S.agSemana, true); }
+
+function normaliza(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+// Liga o evento ao cliente: pelo código gravado pelo painel ou, se o evento foi criado direto no Google Agenda, pelo nome no título.
+function clienteDoEvento(e) {
+  if (e.clienteId && cliente(e.clienteId)) return cliente(e.clienteId);
+  var tk = normaliza(e.titulo).split(' ').filter(function (t) { return t.length > 1 && PALAVRAS_EVENTO.indexOf(t) < 0; });
+  if (!tk.length) return null;
+  var tem = function (t) { return tk.some(function (x) { return x === t || (t.length >= 3 && x.indexOf(t) === 0); }); };
+  // Primeiro nome do cliente no título e, se ele tiver sobrenome, pelo menos um sobrenome também.
+  var achados = D.clientes.filter(function (c) {
+    var nt = normaliza(c.nome.replace(/^exemplo\s*·?/i, '')).split(' ').filter(function (t) { return t.length > 1 && ['de', 'da', 'do', 'das', 'dos', 'e'].indexOf(t) < 0; });
+    if (!nt.length || !tem(nt[0])) return false;
+    return nt.length === 1 || nt.slice(1).some(tem);
+  });
+  if (achados.length === 1) return achados[0];
+  var ativos = achados.filter(function (c) { return c.status === 'Em andamento'; });
+  return ativos.length === 1 ? ativos[0] : null;
+}
+function minutos(isoDT) { return +isoDT.slice(11, 13) * 60 + +isoDT.slice(14, 16); }
+function marcaConf(cf) { return cf === 'Confirmado' ? '<i class="gg-m" title="Confirmado">✓</i>' : cf === 'Aguardando Confirmação' ? '<i class="gg-m" title="Aguardando confirmação">⏳</i>' : ''; }
+
+function renderAgenda() {
+  var v = $('#v-agenda'), off = S.agSemana;
+  carregarSemana(off);
+  var ini = inicioSemana(off), fim = somarDias(ini, 6);
+  var L = AGW[off], erro = AGW_ERRO[off];
+  EV = {};
+  (L || []).forEach(function (e) { e.c = clienteDoEvento(e); EV[e.chave] = e; });
+  var comCliente = (L || []).filter(function (e) { return e.c; }).length;
+  var rotulo = off === 0 ? 'Esta semana' : off === 1 ? 'Próxima semana' : off === -1 ? 'Semana passada' : (off > 0 ? 'Daqui a ' + off + ' semanas' : 'Há ' + (-off) + ' semanas');
+  v.innerHTML = '<div class="head"><div><h2>Agenda da semana</h2><p>' + br(ini).slice(0, 5) + ' a ' + br(fim) + (L ? ' · ' + L.length + (L.length === 1 ? ' compromisso' : ' compromissos') + (comCliente ? ' · ' + comCliente + ' com cliente' : '') : '') + ' · <span class="gc-src">Google Agenda</span></p></div>' +
+    '<div class="tools"><span class="seg" role="group" aria-label="Visualização"><button data-agv="grade" aria-pressed="' + (S.agVista === 'grade') + '">Grade</button><button data-agv="lista" aria-pressed="' + (S.agVista === 'lista') + '">Lista</button></span>' +
+    '<span class="seg" role="group" aria-label="Semana"><button data-agw="-1" aria-label="Semana anterior">‹</button><button data-agw="0" aria-pressed="' + (off === 0) + '">' + rotulo + '</button><button data-agw="1" aria-label="Próxima semana">›</button></span>' +
+    '<button class="btn btn--ghost" id="ag-recarregar">Atualizar</button><button class="btn btn--gold" id="novo-atend">Novo atendimento</button></div></div>' +
+    (erro ? '<p class="notice">' + esc(erro) + '</p>' : '') +
+    (!L ? (erro ? '' : '<p class="loading">Carregando o Google Agenda…</p>') : S.agVista === 'grade' ? grade(L, ini) : listaSemana(L, ini)) +
+    (L ? '<p class="muted" style="font-size:.85rem">Cores e horários como no Google Agenda. Clique num compromisso para ver o resumo do cliente e confirmar ou desmarcar. ✓ confirmado · ⏳ aguardando confirmação.</p>' : '');
+  ligarComuns(v);
+  v.querySelectorAll('[data-agv]').forEach(function (b) { b.onclick = function () { S.agVista = b.dataset.agv; try { localStorage.setItem('hab-agv', S.agVista); } catch (e) {} renderAgenda(); }; });
+  v.querySelectorAll('[data-agw]').forEach(function (b) { b.onclick = function () { var n = +b.dataset.agw; S.agSemana = n === 0 ? 0 : S.agSemana + n; renderAgenda(); }; });
+  v.querySelectorAll('[data-ev]').forEach(function (b) { b.onclick = function () { abrirEvento(b.dataset.ev); }; });
+  $('#ag-recarregar').onclick = function () { recarregarAgendas(); renderAgenda(); };
+  $('#novo-atend').onclick = function () { formAtendimento(''); };
+  ligarHover(v);
+}
+
+function grade(L, ini) {
+  var evs = L.filter(function (e) { return !e.diaInteiro; });
+  var h0 = 7 * 60, h1 = 19 * 60;
+  evs.forEach(function (e) { h0 = Math.min(h0, Math.floor(minutos(e.inicio) / 60) * 60); var f = e.fim.slice(0, 10) > e.inicio.slice(0, 10) ? 1440 : minutos(e.fim); h1 = Math.max(h1, Math.ceil(f / 60) * 60); });
+  var PX = 46, alt = (h1 - h0) / 60 * PX, agora = new Date(), cab = '<div class="gg-c gg-tz">GMT-03</div>', col = '', topo = '';
+  var temDiaTodo = L.some(function (e) { return e.diaInteiro; });
+  for (var i = 0; i < 7; i++) {
+    var dia = somarDias(ini, i), x = d(dia), hoje = dia === D.hoje;
+    cab += '<div class="gg-c' + (hoje ? ' hoje' : '') + '"><span>' + SEM_CURTA[i] + '</span><b>' + x.getDate() + '</b></div>';
+    if (temDiaTodo) topo += '<div class="gg-dt">' + L.filter(function (e) { return e.diaInteiro && e.inicio.slice(0, 10) <= dia && (e.fim.slice(0, 10) > dia || e.fim.slice(0, 10) === e.inicio.slice(0, 10)); }).map(function (e) {
+      return '<button class="gg-ev gg-ev--dt" data-ev="' + esc(e.chave) + '" style="--evc:' + corEvento(e) + '">' + esc(e.titulo) + '</button>';
+    }).join('') + '</div>';
+    var doDia = evs.filter(function (e) { return e.inicio.slice(0, 10) === dia; }).sort(function (a, b) { return minutos(a.inicio) - minutos(b.inicio); });
+    var grupos = [], g = null, fimG = -1, blk = '';
+    doDia.forEach(function (e) {
+      e.mi = minutos(e.inicio); e.mf = e.fim.slice(0, 10) > dia ? 1440 : minutos(e.fim); if (e.mf <= e.mi) e.mf = e.mi + 30;
+      if (!g || e.mi >= fimG) { g = []; grupos.push(g); fimG = -1; } g.push(e); fimG = Math.max(fimG, e.mf);
+    });
+    grupos.forEach(function (gr) {
+      var fins = [];
+      gr.forEach(function (e) { var l = fins.findIndex(function (f) { return f <= e.mi; }); if (l < 0) { l = fins.length; fins.push(0); } fins[l] = e.mf; e.lane = l; });
+      var n = fins.length;
+      gr.forEach(function (e) {
+        var top = (e.mi - h0) / 60 * PX, hh = Math.max(18, (Math.min(e.mf, h1) - e.mi) / 60 * PX - 2);
+        e.mostraCliente = e.c && !normaliza(e.titulo).includes(normaliza(e.c.nome.replace(/^exemplo\s*·?/i, '')).split(' ')[0]);
+        blk += '<button class="gg-ev' + (e.confirmacao === 'Confirmado' ? ' cf' : '') + (e.cor === '5' ? ' esc' : '') + (hh < 36 ? ' cur' : '') + (e.c ? '' : ' ou') + '" data-ev="' + esc(e.chave) + '" aria-haspopup="dialog" title="' + esc(e.titulo) + '"' +
+          ' style="top:' + top + 'px;height:' + hh + 'px;left:calc(' + (100 / n * e.lane) + '% + 1px);width:calc(' + (100 / n) + '% - 3px);--evc:' + corEvento(e) + '">' +
+          '<b>' + marcaConf(e.confirmacao) + esc(e.titulo) + '</b><span>' + hora(e.inicio) + ' – ' + hora(e.fim) + (e.mostraCliente ? ' · ' + esc(e.c.nome) : '') + '</span></button>';
+      });
+    });
+    var linha = '';
+    if (hoje) { var m = agora.getHours() * 60 + agora.getMinutes(); if (m >= h0 && m <= h1) linha = '<i class="gg-now" style="top:' + ((m - h0) / 60 * PX) + 'px"></i>'; }
+    col += '<div class="gg-d' + (hoje ? ' hoje' : '') + '" style="height:' + alt + 'px">' + blk + linha + '</div>';
+  }
+  var horas = '';
+  for (var mm = h0; mm < h1; mm += 60) horas += '<span style="top:' + ((mm - h0) / 60 * PX) + 'px">' + String(mm / 60).padStart(2, '0') + ':00</span>';
+  var linhas = 'repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px ' + PX + 'px)';
+  return '<div class="gg-sc"><div class="gg"><div class="gg-h">' + cab + '</div>' + (temDiaTodo ? '<div class="gg-h gg-h--dt"><div class="gg-c gg-tz">dia todo</div>' + topo + '</div>' : '') +
+    '<div class="gg-b" style="background-image:' + linhas + '"><div class="gg-hr" style="height:' + alt + 'px">' + horas + '</div>' + col + '</div></div></div>';
+}
+function corEvento(e) { return COR_GOOGLE[e.cor] || e.corAgenda || '#039be5'; }
+
+function listaSemana(L, ini) {
+  var html = '', algum = false;
+  for (var i = 0; i < 7; i++) {
+    var dia = somarDias(ini, i), x = d(dia);
+    var doDia = L.filter(function (e) { return e.inicio.slice(0, 10) === dia; });
+    if (!doDia.length) continue;
+    algum = true;
+    html += '<div class="day' + (dia === D.hoje ? ' today' : '') + '"><div class="day__date"><b>' + x.getDate() + ' ' + MESES[x.getMonth()] + '</b><span>' + (dia === D.hoje ? 'hoje' : DIAS[x.getDay()]) + '</span></div><ul class="rows">' +
+      doDia.map(function (e) {
+        var c = e.c, link = c ? wa(c.whatsapp) : '';
+        var tags = [e.confirmacao === 'Confirmado' ? '<span class="pill ok">✓ Confirmado</span>' : e.confirmacao === 'Aguardando Confirmação' ? '<span class="pill warn">⏳ Aguardando confirmação</span>' : '',
+          c ? '<span class="pill">' + esc(c.etapa) + '</span>' : '', c && atrasado(c) ? '<span class="pill bad">parado há ' + diasNaEtapa(c) + ' dias</span>' : '',
+          e.local ? '<span class="pill">' + esc(e.local) + '</span>' : ''].join(' ');
+        return '<li><span class="when">' + (e.diaInteiro ? 'dia todo' : hora(e.inicio) + '<br><span class="muted" style="font-weight:500">' + hora(e.fim) + '</span>') + '</span>' +
+          '<div class="grow"><button class="link" data-ev="' + esc(e.chave) + '">' + esc(e.titulo) + '</button>' + (c ? '<div class="sub">' + esc(c.nome) + (c.banco ? ' · ' + esc(c.banco) : '') + '</div>' : '') +
+          '<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">' + tags + '</div></div>' +
+          (link ? '<a class="btn btn--ghost btn--sm" href="' + link + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '</li>';
+      }).join('') + '</ul></div>';
+  }
+  return '<div class="card">' + (algum ? html : '<p class="empty">Nenhum compromisso nesta semana.</p>') + '</div>';
+}
+
+/* Resumo do compromisso: ações + dados e alertas do cliente */
+function acoesEvento(e) {
+  return '<div class="gh-st">' + (e.confirmacao ? 'Situação: <b>' + esc(e.confirmacao) + '</b>' : 'Sem confirmação registrada') + '</div>' +
+    '<div class="gh-bt"><button class="gh-ok" data-conf="Confirmado" data-k="' + esc(e.chave) + '" aria-pressed="' + (e.confirmacao === 'Confirmado') + '">✓ Confirmado</button>' +
+    '<button class="gh-esp" data-conf="Aguardando Confirmação" data-k="' + esc(e.chave) + '" aria-pressed="' + (e.confirmacao === 'Aguardando Confirmação') + '">⏳ Aguardando confirmação</button>' +
+    '<button class="gh-del" data-desm="' + esc(e.chave) + '">Desmarcar atendimento</button></div>';
+}
+function alertasCliente(c) {
+  var a = [], tarefasAtr = D.tarefas.filter(function (t) { return t.clienteId === c.id && t.status === 'Pendente' && t.prazo && t.prazo < D.hoje; }).length;
+  if (c.status !== 'Em andamento') a.push(['forte', 'Situação: ' + c.status, c.motivo ? 'Motivo: ' + c.motivo : 'Confira se o cliente voltou e atualize a situação.']);
+  if (atrasado(c)) a.push(['forte', 'Parado em ' + c.etapa + ' há ' + diasNaEtapa(c) + ' dias', 'O prazo desta etapa é de ' + etapaInfo(c.etapa).prazo + ' dias.']);
+  if (tarefasAtr) a.push(['medio', tarefasAtr + (tarefasAtr === 1 ? ' tarefa atrasada' : ' tarefas atrasadas'), 'Veja na ficha do cliente.']);
+  if (c.dataProximo && c.dataProximo < D.hoje) a.push(['medio', 'Próximo passo vencido', c.proximoPasso + ' (' + br(c.dataProximo) + ')']);
+  if (etapaIndex(c.etapa) === 0) a.push(['info', 'Cliente novo', 'Primeira conversa: confira WhatsApp, origem e o objetivo do financiamento.']);
+  if (!c.whatsapp) a.push(['leve', 'Sem WhatsApp cadastrado', 'Complete o cadastro para facilitar a confirmação.']);
+  return a;
+}
+function abrirEvento(chave) {
+  var e = EV[chave]; if (!e) return;
+  esconderHover();
+  var x = d(e.inicio), c = e.c;
+  var quando = DIAS[x.getDay()] + ', ' + br(e.inicio).slice(0, 5) + (e.diaInteiro ? ' · dia todo' : ' · ' + hora(e.inicio) + ' às ' + hora(e.fim));
+  var corpo = '<div class="gp-ac">' + acoesEvento(e) + '</div>' +
+    (e.local ? '<p><b>Local:</b> ' + esc(e.local) + '</p>' : '') +
+    (e.descricao ? '<p class="muted" style="white-space:pre-line">' + esc(e.descricao) + '</p>' : '');
+  if (c) {
+    var al = alertasCliente(c), link = wa(c.whatsapp);
+    corpo += '<div class="sec"><h3>Cliente</h3><div class="gp-hd"><b style="font-size:1.05rem">' + esc(c.nome) + '</b> <span class="pill">' + esc(c.etapa) + '</span></div>' +
+      '<div class="gp-al">' + (al.length ? al.map(function (z) { return '<div class="gp-a ' + z[0] + '"><b>' + esc(z[1]) + '</b><span>' + esc(z[2]) + '</span></div>'; }).join('') : '<div class="gp-a ok"><b>Nenhum alerta</b><span>Processo em dia.</span></div>') + '</div>' +
+      '<dl class="facts">' + fato('A financiar', c.valorFinanciar ? brl(c.valorFinanciar) : '') + fato('Banco', c.banco) + fato('Etapa desde', br(c.etapaDesde)) + fato('Responsável', c.responsavel) +
+      fato('Próximo passo', c.proximoPasso ? (c.dataProximo ? br(c.dataProximo) + ' · ' : '') + c.proximoPasso : '') + fato('FGTS', c.fgts) + '</dl>' +
+      '<div class="tools">' + (link ? '<a class="btn btn--ghost" href="' + link + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '<button class="btn btn--dark" data-cliente="' + c.id + '">Abrir ficha completa</button></div></div>';
+  } else {
+    corpo += '<p class="notice">Este compromisso não está ligado a nenhum cliente. Para ligar, marque pelo painel (“Novo atendimento”) ou escreva o nome do cliente no título do evento no Google Agenda.</p>';
+  }
+  gaveta(e.titulo, esc(quando), corpo, '');
+  ligarAcoesEvento($('#drawer'), function () { abrirEvento(chave); });
+  $('#drawer').querySelectorAll('[data-cliente]').forEach(function (b) { b.onclick = function () { abrirCliente(b.dataset.cliente); }; });
+}
+function ligarAcoesEvento(root, depois) {
+  root.querySelectorAll('[data-conf]').forEach(function (b) {
+    b.onclick = function () {
+      var e = EV[b.dataset.k], st = b.dataset.conf; if (!e || e.confirmacao === st) return;
+      var antes = e.confirmacao; e.confirmacao = st; depois(); renderAgenda();
+      api('confirmarAtendimento', e.chave, st, eu()).then(function () { toast(st === 'Confirmado' ? 'Atendimento confirmado' : 'Marcado como aguardando confirmação'); if (AG) AG.forEach(function (z) { if (z.chave === e.chave) z.confirmacao = st; }); })
+        .catch(function (err) { e.confirmacao = antes; depois(); renderAgenda(); falhou(err); });
+    };
+  });
+  root.querySelectorAll('[data-desm]').forEach(function (b) {
+    b.onclick = function () {
+      var e = EV[b.dataset.desm]; if (!e) return;
+      if (b.dataset.confirmar !== '1') { b.dataset.confirmar = '1'; b.textContent = 'Confirmar: apagar da agenda'; return; }
+      b.disabled = true; b.textContent = 'Desmarcando…';
+      api('desmarcarAtendimento', e.chave, '', eu()).then(function () {
+        fecharGaveta(); esconderHover(); toast('Atendimento desmarcado e apagado do Google Agenda');
+        recarregarAgendas(); carregar();
+      }).catch(function (err) { b.disabled = false; b.textContent = 'Desmarcar atendimento'; delete b.dataset.confirmar; falhou(err); });
+    };
+  });
+}
+
+/* Caixa ao passar o mouse (só em computador): mesmas ações, sem abrir a gaveta */
+var HV = null, HVT = null, HVK = null;
+var temMouse = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+function esconderHover() { clearTimeout(HVT); if (HV) { HV.hidden = true; HVK = null; } }
+function mostrarHover(el) {
+  var e = EV[el.dataset.ev]; if (!e) return;
+  if (!HV) {
+    HV = document.createElement('div'); HV.id = 'gh'; HV.setAttribute('role', 'dialog'); HV.setAttribute('aria-label', 'Ações do atendimento'); document.body.appendChild(HV);
+    HV.addEventListener('mouseenter', function () { clearTimeout(HVT); });
+    HV.addEventListener('mouseleave', function () { HVT = setTimeout(esconderHover, 220); });
+  }
+  HVK = e.chave;
+  var x = d(e.inicio);
+  HV.innerHTML = '<p class="gh-q">' + DIAS[x.getDay()] + ', ' + br(e.inicio).slice(0, 5) + (e.diaInteiro ? '' : ' · ' + hora(e.inicio) + ' às ' + hora(e.fim)) + '</p><p class="gh-n">' + esc(e.c ? e.c.nome : e.titulo) + '</p>' +
+    acoesEvento(e) + '<button class="gh-mais" data-abrir="' + esc(e.chave) + '">Ver resumo e alertas</button>';
+  HV.hidden = false;
+  HV.querySelector('[data-abrir]').onclick = function () { abrirEvento(e.chave); };
+  ligarAcoesEvento(HV, function () { if (HVK === e.chave) mostrarHover(el); });
+  var r = el.getBoundingClientRect(), w = 280, vw = document.documentElement.clientWidth;
+  var px = r.right + 8; if (px + w > vw - 8) px = r.left - w - 8; if (px < 8) px = Math.max(8, Math.min(vw - w - 8, r.left));
+  var py = r.top, hh = HV.offsetHeight; if (py + hh > innerHeight - 8) py = Math.max(8, innerHeight - hh - 8);
+  HV.style.left = px + 'px'; HV.style.top = py + 'px';
+}
+function ligarHover(v) {
+  if (!temMouse) return;
+  v.querySelectorAll('.gg-ev[data-ev]').forEach(function (el) {
+    el.addEventListener('mouseenter', function () { clearTimeout(HVT); HVT = setTimeout(function () { mostrarHover(el); }, 180); });
+    el.addEventListener('mouseleave', function () { clearTimeout(HVT); HVT = setTimeout(esconderHover, 220); });
+  });
+}
+addEventListener('scroll', function () { if (HV && !HV.hidden) esconderHover(); }, { passive: true });
+
 function formAtendimento(clienteId) {
   gaveta('Novo atendimento', 'O compromisso é criado na Agenda Google do escritório.',
     '<form id="fa" class="sec" novalidate><div class="grid2">' +
@@ -734,7 +984,7 @@ function formAtendimento(clienteId) {
     Array.prototype.forEach.call(f.elements, function (el) { if (el.name) dados[el.name] = el.value; });
     if (!dados.data || !dados.hora) { toast('Escolha data e horário.', true); return; }
     var b = this; b.disabled = true;
-    api('criarAtendimento', dados, eu()).then(function () { AG = null; return Promise.all([carregar(), carregarAgenda()]); })
+    api('criarAtendimento', dados, eu()).then(function () { recarregarAgendas(); return carregar(); })
       .then(function () { fecharGaveta(); toast('Atendimento marcado'); }).catch(function (e) { b.disabled = false; falhou(e); });
   };
 }
