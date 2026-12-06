@@ -133,7 +133,7 @@ footer{color:var(--muted);font-size:.85rem}
       <div><h3>Clientes</h3><p>Quadro por etapa (arrastar o cartão muda a etapa) ou lista com busca e filtros. Ficha com dados, tarefas, comentários, histórico, WhatsApp, “Avançar para…” e “Agendar atendimento”.</p></div>
       <div><h3>Etapas sugeridas</h3><p>Novo contato (2 dias), Simulação (3), Análise de crédito (7), Documentação (10), Avaliação do imóvel (10), Análise jurídica (10), Contrato (7), Registro em cartório (30), Concluído. Prazos editáveis na aba ETAPAS.</p></div>
       <div><h3>Tarefas automáticas</h3><p>Ao entrar numa etapa nasce a tarefa dela, que se conclui sozinha quando o cliente avança. Às 7h: “Cliente parado em … há N dias” para quem passou do prazo e a tarefa do “Próximo passo” quando a data chega.</p></div>
-      <div><h3>Agenda</h3><p>Lê as próximas 3 semanas da Agenda Google (aba CONFIG) e cria atendimentos ligados ao cliente, que entram no histórico dele.</p></div>
+      <div><h3>Agenda (formato do Gestão IK, 06/12)</h3><p>Semana de domingo a sábado em grade, como o Google Agenda (cores dos eventos, linha de agora), ou em lista por dia; setas para outras semanas. Clique no compromisso: resumo do cliente com alertas e botões Confirmado, Aguardando confirmação e Desmarcar (apaga do Google Agenda, com confirmação). No computador, as mesmas ações aparecem ao passar o mouse. Confirmações na aba AGENDA CONFIRMAÇÕES. Evento ligado ao cliente pelo código (marcado pelo painel) ou pelo nome no título.</p></div>
       <div><h3>Financeiro restrito</h3><p>Planilha separada (LANÇAMENTOS): receitas e despesas previstas e realizadas, resultado do mês, a receber, gráfico de 12 meses. Quem não tem acesso à planilha não vê a aba.</p></div>
       <div><h3>Quem fez o quê</h3><p>Toda alteração grava o nome de quem fez, pelo e-mail da aba EQUIPE. Se o Google não informar a conta, o painel pergunta “Quem está usando?”.</p></div>
     </div>
@@ -171,6 +171,7 @@ footer{color:var(--muted);font-size:.85rem}
       <li class="done"><span class="tag feito">Feito</span><p>Primeiro cadastro testado pelo Fábio (25/11)<small>Cliente de teste cadastrado pelo painel funcionou. Pode apagar a linha de teste na aba CLIENTES (e a tarefa dele em TAREFAS) quando quiser.</small></p></li>
       <li class="done"><span class="tag feito">Feito</span><p>Equipe e agenda configuradas (06/12)<small>EQUIPE: Fábio, Rosane (habitar.consultoria2014@gmail.com) e Pedro, todos Administrador. CONFIG › Agenda = habitar.consultoria2014@gmail.com. Agenda testada: o painel mostrou o evento de teste da agenda da Habitar. Se a agenda ainda não foi compartilhada com o Pedro (“Fazer alterações nos eventos”), fazer isso antes de ele usar.</small></p></li>
       <li><span class="tag feito">Dica</span><p>Painel com “Não foi possível abrir o arquivo”<small>Acontece com mais de uma conta Google logada no navegador. Abrir em janela anônima ou num perfil do Chrome com uma conta só.</small></p></li>
+      <li><span class="tag fabio">Fábio</span><p>Instalar a nova agenda (06/12)<small>Colar Codigo.gs e Painel no Apps Script, Gerenciar implantações → Nova versão. A aba AGENDA CONFIRMAÇÕES é criada sozinha na primeira confirmação.</small></p></li>
       <li><span class="tag fabio">Fábio</span><p>Conferir a primeira rotina das 7h<small>Apps Script → Execuções: deve aparecer rotinaDiaria às 7h do dia seguinte.</small></p></li>
       <li><span class="tag fabio">Fábio</span><p>Liberar a Rosane e a equipe<small>Planilha principal como Editor, agenda com “Fazer alterações nos eventos”, link do painel e aviso sobre “O Google não verificou este app”. Financeiro só para quem pode ver valores.</small></p></li>
       <li><span class="tag rosane">Rosane</span><p>Revisar etapas, prazos e tarefas de cada etapa</p></li>
@@ -215,7 +216,7 @@ footer{color:var(--muted);font-size:.85rem}
     <p class="intro">Cópias guardadas junto desta página e na pasta habitar-painel do repositório. Nenhuma contém dados de clientes reais.</p>
     <ul class="files">
       <li><a href="fontes/Codigo.gs"><code>fontes/Codigo.gs</code></a><span>servidor: instalação, clientes, tarefas, rotina das 7h, agenda, financeiro</span></li>
-      <li><a href="fontes/Painel.html"><code>fontes/Painel.html</code></a><span>tela do painel, pronta para colar (versão de 25/11)</span></li>
+      <li><a href="fontes/Painel.html"><code>fontes/Painel.html</code></a><span>tela do painel, pronta para colar (versão de 06/12, agenda no formato do Gestão IK)</span></li>
       <li><a href="fontes/appsscript.json"><code>fontes/appsscript.json</code></a><span>fuso de São Paulo e configuração do app da Web</span></li>
       <li><a href="fontes/mock.js"><code>fontes/mock.js</code></a><span>dados fictícios da prévia (não vai para o Google)</span></li>
       <li><a href="fontes/montar_previa.py"><code>fontes/montar_previa.py</code></a><span>monta a prévia a partir do Painel.html e do mock.js</span></li>
