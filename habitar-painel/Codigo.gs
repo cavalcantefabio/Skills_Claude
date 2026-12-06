@@ -53,7 +53,12 @@ var LISTAS_PADRAO = {
   'Status': ['Em andamento', 'Pausado', 'Concluído', 'Perdido'],
   'Motivo': ['Desistiu da compra', 'Crédito não aprovado', 'Fechou com outro', 'Sem resposta', 'Imóvel reprovado', 'Adiou os planos', 'Outro'],
   'Tipo de lançamento': ['Receita', 'Despesa'],
-  'Categoria': ['Honorários', 'Comissão de banco', 'Comissão de parceiro', 'Aluguel', 'Marketing', 'Impostos', 'Sistemas e telefone', 'Deslocamento', 'Outras receitas', 'Outras despesas'],
+  'Categoria': ['Honorários', 'Comissão de banco', 'Aporte dos sócios', 'Outras receitas',
+    'Aluguel', 'Água e luz', 'Internet e telefone', 'Contabilidade', 'Impostos e taxas', 'Pessoal e encargos',
+    'Comissão de parceiro', 'Cartório e certidões', 'Material de escritório', 'Limpeza', 'Manutenção e mobiliário',
+    'Marketing', 'Deslocamento e entregas', 'Seguros', 'Tarifas bancárias', 'Cartão de crédito (fatura)',
+    'Retirada dos sócios', 'Outras despesas'],
+  'Categorias de receita': ['Honorários', 'Comissão de banco', 'Aporte dos sócios', 'Outras receitas'],
   'Situação': ['Previsto', 'Recebido', 'Pago']
 };
 
@@ -540,9 +545,16 @@ function getFinanceiro() {
   var fin = financeiro_();
   if (!fin) return { semAcesso: true };
   var sh = fin.getSheetByName(ABA.LANCAMENTOS);
+  // Categorias vêm da aba LISTAS do Financeiro: coluna "Categoria" (todas) e, se existir,
+  // "Categorias de receita" / "Categorias de despesa" para separar o que aparece em cada formulário.
+  var listas = listasDe_(fin.getSheetByName(ABA.LISTAS));
+  var categorias = listas['Categoria'] && listas['Categoria'].length ? listas['Categoria'] : LISTAS_PADRAO['Categoria'];
+  var receitas = listas['Categorias de receita'] && listas['Categorias de receita'].length ? listas['Categorias de receita'] : LISTAS_PADRAO['Categorias de receita'];
+  var despesas = listas['Categorias de despesa'] && listas['Categorias de despesa'].length ? listas['Categorias de despesa']
+    : categorias.filter(function (c) { return receitas.indexOf(c) < 0; });
   return {
     lancamentos: lerObjetosDe_(sh).filter(function (l) { return l['ID']; }).map(lancamentoParaJson_),
-    categorias: LISTAS_PADRAO['Categoria']
+    categorias: categorias, receitas: receitas, despesas: despesas
   };
 }
 
@@ -680,6 +692,11 @@ function etapasMapa_() {
 function lerListas_() {
   var sh = SpreadsheetApp.getActive().getSheetByName(ABA.LISTAS);
   if (!sh) return LISTAS_PADRAO;
+  return listasDe_(sh);
+}
+
+function listasDe_(sh) {
+  if (!sh) return {};
   var vals = sh.getDataRange().getValues();
   var listas = {};
   vals[0].forEach(function (nome, i) {
@@ -722,7 +739,13 @@ function hojeData_() {
   return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
 }
 function hojeISO_() { return Utilities.formatDate(new Date(), APP.fuso, 'yyyy-MM-dd'); }
-function dataISO_(v) { return v instanceof Date ? Utilities.formatDate(v, APP.fuso, 'yyyy-MM-dd') : (v ? String(v) : ''); }
+function dataISO_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, APP.fuso, 'yyyy-MM-dd');
+  var s = v ? String(v).trim() : '';
+  var m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/); // dd/mm/aaaa digitado como texto
+  if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  return s;
+}
 function dataHora_(v) { return v instanceof Date ? Utilities.formatDate(v, APP.fuso, "yyyy-MM-dd'T'HH:mm") : (v ? String(v) : ''); }
 function paraData_(iso) {
   var p = String(iso).split('-');

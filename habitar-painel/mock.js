@@ -175,7 +175,7 @@
       if (e.clienteId) reg(e.clienteId, 'Atendimento', '', '', 'Desmarcado: ' + e.titulo + ' de ' + e.inicio.slice(0, 10).split('-').reverse().join('/') + ' às ' + e.inicio.slice(11), quem);
       agenda = agenda.filter(function (x) { return x !== e; }); return true;
     },
-    getFinanceiro: function () { return { lancamentos: lanc, categorias: ['Honorários', 'Comissão de banco', 'Comissão de parceiro', 'Aluguel', 'Marketing', 'Impostos', 'Sistemas e telefone', 'Deslocamento', 'Outras receitas', 'Outras despesas'] }; },
+    getFinanceiro: function () { return { lancamentos: lanc, categorias: ['Honorários', 'Comissão de banco', 'Aporte dos sócios', 'Outras receitas', 'Aluguel', 'Água e luz', 'Internet e telefone', 'Contabilidade', 'Impostos e taxas', 'Pessoal e encargos', 'Comissão de parceiro', 'Cartório e certidões', 'Material de escritório', 'Limpeza', 'Manutenção e mobiliário', 'Marketing', 'Deslocamento e entregas', 'Seguros', 'Tarifas bancárias', 'Cartão de crédito (fatura)', 'Retirada dos sócios', 'Outras despesas'], receitas: ['Honorários', 'Comissão de banco', 'Aporte dos sócios', 'Outras receitas'] }; },
     lancar: function (d, quem) {
       var v = num(d.valor); if (!v) throw new Error('Informe o valor.');
       var c = d.clienteId ? cli(d.clienteId) : null; seqL++;

@@ -1010,10 +1010,11 @@ function renderFin() {
     var m = L.filter(function (l) { return mesDe(l.data) === ym; });
     serie.push({ ym: ym, r: soma(m, 'Receita', ['Recebido']), dsp: soma(m, 'Despesa', ['Pago']) });
   }
+  var saldo = soma(L, 'Receita', ['Recebido']) - soma(L, 'Despesa', ['Pago']);
   var cats = {};
   doMes.forEach(function (l) { var k2 = l.tipo + '|' + l.categoria; cats[k2] = (cats[k2] || 0) + l.valor; });
 
-  v.innerHTML = '<div class="head"><div><h2>Financeiro</h2><p>Área restrita · valores da planilha do Financeiro</p></div><div class="tools">' +
+  v.innerHTML = '<div class="head"><div><h2>Financeiro</h2><p>Área restrita · saldo em conta <b class="num">' + brl2(saldo) + '</b> (tudo o que foi recebido − pago)</p></div><div class="tools">' +
     '<select id="fin-mes" aria-label="Mês">' + meses.map(function (ym) { return '<option value="' + ym + '"' + (ym === mes ? ' selected' : '') + '>' + nomeMes(ym) + '</option>'; }).join('') + '</select>' +
     '<button class="btn btn--ghost" data-lanc="Despesa">Lançar despesa</button><button class="btn btn--gold" data-lanc="Receita">Lançar receita</button></div></div>' +
     '<div class="kpis">' +
@@ -1060,7 +1061,8 @@ function grafico(serie) {
   return out + '</svg>';
 }
 function formLancamento(tipo) {
-  var cats = FIN.categorias.filter(function (c) { return tipo === 'Receita' ? ['Honorários', 'Comissão de banco', 'Comissão de parceiro', 'Outras receitas'].indexOf(c) >= 0 : ['Honorários', 'Comissão de banco', 'Outras receitas'].indexOf(c) < 0; });
+  var rec = FIN.receitas || ['Honorários', 'Comissão de banco', 'Aporte dos sócios', 'Outras receitas'];
+  var cats = tipo === 'Receita' ? rec : (FIN.despesas || FIN.categorias.filter(function (c) { return rec.indexOf(c) < 0; }));
   gaveta('Lançar ' + tipo.toLowerCase(), 'Os valores ficam só na planilha restrita do Financeiro.',
     '<form id="fl" class="sec" novalidate><div class="grid2">' +
     '<label>Categoria<select name="categoria">' + opcoes(cats, cats[0], false) + '</select></label>' +
