@@ -116,6 +116,7 @@ function instalar() {
   if (linhas.length) config.getRange(config.getLastRow() + 1, 1, linhas.length, 3).setValues(linhas);
 
   validar_(ss.getSheetByName(ABA.CLIENTES), COLUNAS.CLIENTES, VALIDACOES.CLIENTES, listas);
+  validarEtapa_(ss);
   formatarClientes_(ss.getSheetByName(ABA.CLIENTES));
 
   ScriptApp.getProjectTriggers().forEach(function (t) {
@@ -176,6 +177,16 @@ function validar_(sh, colunas, regras, listas) {
     var regra = SpreadsheetApp.newDataValidation().requireValueInRange(lista, true).setAllowInvalid(false).build();
     sh.getRange(2, i + 1, 2000, 1).setDataValidation(regra);
   });
+}
+
+// Coluna Etapa da aba CLIENTES com a lista da aba ETAPAS (acompanha quando uma etapa muda de nome).
+function validarEtapa_(ss) {
+  var cli = ss.getSheetByName(ABA.CLIENTES), et = ss.getSheetByName(ABA.ETAPAS);
+  var col = COLUNAS.CLIENTES.indexOf('Etapa') + 1, colEt = COLUNAS.ETAPAS.indexOf('Etapa') + 1;
+  if (!cli || !et || !col || !colEt) return;
+  var regra = SpreadsheetApp.newDataValidation().requireValueInRange(et.getRange(2, colEt, 50, 1), true)
+    .setAllowInvalid(false).build();
+  cli.getRange(2, col, 2000, 1).setDataValidation(regra);
 }
 
 function formatarClientes_(sh) {
@@ -494,15 +505,35 @@ function linhasSemId_(sh, mapa) {
   return linhas;
 }
 
-// Ao digitar um nome na aba CLIENTES, completa a linha na hora. Se o Google não deixar rodar aqui,
-// o painel completa na próxima vez que for aberto.
+// Edição direta na aba CLIENTES. Ao digitar um nome numa linha sem ID, completa a linha na hora.
+// Ao trocar a etapa de um cliente que já tem ID, faz o mesmo que arrastar o cartão no painel: data da etapa,
+// histórico, conclui a tarefa da etapa anterior e cria a da nova. Se o Google não deixar rodar aqui,
+// o painel completa os clientes sem ID na próxima vez que for aberto.
 function onEdit(e) {
   try {
-    if (!e || !e.range || e.range.getSheet().getName() !== ABA.CLIENTES || e.range.getLastRow() < 2) return;
-    var mapa = cabecalho_(e.range.getSheet());
-    if (!mapa['Nome'] || e.range.getColumn() > mapa['Nome'] || e.range.getLastColumn() < mapa['Nome']) return;
-    completarDigitados_();
+    if (!e || !e.range) return;
+    var sh = e.range.getSheet();
+    if (sh.getName() !== ABA.CLIENTES || e.range.getLastRow() < 2) return;
+    var mapa = cabecalho_(sh);
+    var toca = function (col) { return mapa[col] && e.range.getColumn() <= mapa[col] && e.range.getLastColumn() >= mapa[col]; };
+    if (toca('Etapa') && e.range.getNumRows() === 1 && e.range.getNumColumns() === 1) etapaEditada_(sh, mapa, e);
+    if (toca('Nome') || toca('Etapa')) completarDigitados_();
   } catch (err) { /* o painel completa depois */ }
+}
+
+function etapaEditada_(sh, mapa, e) {
+  var linha = e.range.getRow();
+  var c = lerLinha_(sh, mapa, linha);
+  if (!c['ID']) return;                       // sem ID: completarDigitados_ usa a etapa escolhida
+  var antiga = String(e.oldValue || '').trim(), nova = String(e.value || '').trim();
+  if (!antiga || nova === antiga) return;
+  var etapas = etapasMapa_();
+  if (!etapas[nova]) { e.range.setValue(antiga); return; }   // apagou ou digitou algo fora da lista
+  comTrava_(function () {
+    var por = nomeAtual_('Planilha');
+    c['Etapa'] = antiga;
+    moverEtapa_(sh, mapa, linha, c, nova, c['Responsável'] || por, por);
+  });
 }
 
 /* ───────────── Agenda ───────────── */
