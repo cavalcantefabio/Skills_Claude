@@ -83,6 +83,7 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('Gestão Habitar')
     .addItem('Instalar ou completar a estrutura', 'instalar')
     .addItem('Rodar a rotina diária agora', 'rotinaDiaria')
+    .addItem('Completar clientes digitados na planilha', 'completarDigitados')
     .addToUi();
 }
 
@@ -212,6 +213,7 @@ function criarFinanceiro_() {
 /* ───────────── Leitura ───────────── */
 
 function getDados() {
+  completarDigitados_();
   var eu = emailAtual_();
   var equipe = lerObjetos_(ABA.EQUIPE).filter(function (p) { return p['E-mail'] || p['Nome']; }).map(function (p) {
     return { nome: String(p['Nome'] || p['E-mail']).trim(), email: String(p['E-mail'] || '').trim().toLowerCase(), papel: p['Papel'], ativo: p['Ativo'] !== 'Não' };
@@ -417,6 +419,7 @@ function concluirAutomaticas_(clienteId, etapa, motivo, por) {
 /* ───────────── Rotina diária (7h) ───────────── */
 
 function rotinaDiaria() {
+  completarDigitados_();
   var hoje = hojeData_();
   var etapas = etapasMapa_();
   var clientes = lerObjetos_(ABA.CLIENTES);
@@ -435,6 +438,71 @@ function rotinaDiaria() {
         c['Data do próximo passo'], 'proximo|' + c['ID'] + '|' + dataISO_(c['Data do próximo passo']));
     }
   });
+}
+
+/* ───────────── Clientes digitados direto na planilha ───────────── */
+
+// Quem digita um cliente direto na aba CLIENTES deixa ID, etapa e datas em branco. Aqui eles são completados
+// como o botão "Novo cliente" faria: ID, entrada, etapa (a primeira, se vazia ou inválida), "Etapa desde",
+// status, histórico e a tarefa da etapa. Roda ao abrir o painel, ao editar a planilha e na rotina das 7h.
+function completarDigitados() {
+  var n = completarDigitados_();
+  try { SpreadsheetApp.getUi().alert(n ? n + ' cliente(s) completado(s).' : 'Nenhum cliente sem ID.'); } catch (e) { /* sem interface */ }
+}
+
+function completarDigitados_() {
+  var sh = planilha_(ABA.CLIENTES), mapa = cabecalho_(sh);
+  if (!linhasSemId_(sh, mapa).length) return 0;
+  return comTrava_(function () {
+    var linhas = linhasSemId_(sh, mapa);
+    if (!linhas.length) return 0;
+    var etapas = etapasMapa_();
+    var primeira = Object.keys(etapas)[0] || 'Novo contato';
+    var por = nomeAtual_('Planilha');
+    linhas.forEach(function (linha) {
+      var c = lerLinha_(sh, mapa, linha);
+      var etapa = etapas[String(c['Etapa'] || '').trim()] ? String(c['Etapa']).trim() : primeira;
+      var reg = {
+        'ID': novoId_('C', sh, mapa),
+        'Entrada': c['Entrada'] instanceof Date ? c['Entrada'] : hojeData_(),
+        'Etapa': etapa,
+        'Etapa desde': c['Etapa desde'] instanceof Date ? c['Etapa desde'] : hojeData_(),
+        'Status': c['Status'] || 'Em andamento',
+        'Responsável': c['Responsável'] || por,
+        'Atualizado em': new Date(), 'Atualizado por': c['Atualizado por'] || por
+      };
+      var vi = num_(c['Valor do imóvel']), ve = num_(c['Valor de entrada']);
+      if (vi && c['Valor a financiar'] === '') reg['Valor a financiar'] = Math.max(vi - (ve || 0), 0);
+      escreverLinha_(sh, mapa, linha, reg);
+      registrar_(reg['ID'], 'Cliente', '', etapa, 'Cliente cadastrado direto na planilha', reg['Responsável']);
+      if (reg['Status'] === 'Em andamento') entrarNaEtapa_(reg['ID'], String(c['Nome']).trim(), etapa, reg['Responsável'], por);
+    });
+    return linhas.length;
+  });
+}
+
+// Linhas com nome e sem ID.
+function linhasSemId_(sh, mapa) {
+  var n = sh.getLastRow();
+  if (n < 2 || !mapa['ID'] || !mapa['Nome']) return [];
+  var ids = sh.getRange(2, mapa['ID'], n - 1, 1).getValues();
+  var nomes = sh.getRange(2, mapa['Nome'], n - 1, 1).getValues();
+  var linhas = [];
+  for (var i = 0; i < ids.length; i++) {
+    if (!String(ids[i][0]).trim() && String(nomes[i][0]).trim()) linhas.push(i + 2);
+  }
+  return linhas;
+}
+
+// Ao digitar um nome na aba CLIENTES, completa a linha na hora. Se o Google não deixar rodar aqui,
+// o painel completa na próxima vez que for aberto.
+function onEdit(e) {
+  try {
+    if (!e || !e.range || e.range.getSheet().getName() !== ABA.CLIENTES || e.range.getLastRow() < 2) return;
+    var mapa = cabecalho_(e.range.getSheet());
+    if (!mapa['Nome'] || e.range.getColumn() > mapa['Nome'] || e.range.getLastColumn() < mapa['Nome']) return;
+    completarDigitados_();
+  } catch (err) { /* o painel completa depois */ }
 }
 
 /* ───────────── Agenda ───────────── */
