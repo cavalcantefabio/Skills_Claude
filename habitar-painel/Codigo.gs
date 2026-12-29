@@ -224,8 +224,13 @@ function criarFinanceiro_() {
 /* ───────────── Leitura ───────────── */
 
 function getDados() {
-  completarDigitados_();
   var eu = emailAtual_();
+  try { planilha_(ABA.CLIENTES).getLastRow(); } catch (e) {
+    // Mostra na tela qual conta o Google usou, para saber se é a conta certa e se ela tem acesso de Editor.
+    throw new Error('Sem permissão na planilha Gestão Habitar para a conta ' + (eu || '(o Google não informou a conta)') +
+      '. Confira se é essa a conta que recebeu o acesso de Editor. Detalhe: ' + e.message);
+  }
+  completarDigitados_();
   var equipe = lerObjetos_(ABA.EQUIPE).filter(function (p) { return p['E-mail'] || p['Nome']; }).map(function (p) {
     return { nome: String(p['Nome'] || p['E-mail']).trim(), email: String(p['E-mail'] || '').trim().toLowerCase(), papel: p['Papel'], ativo: p['Ativo'] !== 'Não' };
   });
